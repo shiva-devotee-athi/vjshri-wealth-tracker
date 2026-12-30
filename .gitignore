@@ -1,0 +1,13 @@
+node_modules/
+build/
+.react-router/
+.env
+api-framework/keys/
+api-framework/storage/
+.env.*
+!.env.example
+*.pem
+*.sql.bak
+backup.sql
+cookies.txt
+coverage/

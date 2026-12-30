@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 260" role="img" aria-label="Weekly savings growing over 52 weeks">
+  <rect width="480" height="260" rx="20" fill="#14532D"/>
+  <g fill="#D4A373"><rect x="48" y="186" width="44" height="34" rx="6"/><rect x="116" y="164" width="44" height="56" rx="6"/><rect x="184" y="142" width="44" height="78" rx="6"/><rect x="252" y="118" width="44" height="102" rx="6"/><rect x="320" y="90" width="44" height="130" rx="6"/><rect x="388" y="62" width="44" height="158" rx="6"/></g>
+  <path d="M52 150C160 134 270 90 408 34" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+  <path d="M384 30l28 2-9 26" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <g fill="#FFFFFF" font-family="system-ui, sans-serif" font-weight="700"><text x="48" y="58" font-size="30">52 weeks</text><text x="48" y="86" font-size="17" opacity="0.85">one step every week</text></g>
+</svg>

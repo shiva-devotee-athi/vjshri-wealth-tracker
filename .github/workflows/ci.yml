@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches-ignore: [main] # main runs through release.yml, which calls this
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env: { POSTGRES_USER: app, POSTGRES_PASSWORD: app, POSTGRES_DB: subscribers }
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U app -d subscribers" --health-interval 5s --health-retries 20
+      redis:
+        image: redis:8-alpine
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-retries 20
+    env:
+      DATABASE_URL: postgres://app:app@localhost:5432/subscribers
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with: { version: 12 }
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+
+      - name: Create throwaway environment and keys
+        run: |
+          cat > .env <<EOF
+          DATABASE_URL=$DATABASE_URL
+          REDIS_URL=redis://localhost:6379
+          MFA_ENC_KEY=$(openssl rand -hex 32)
+          ADMIN_EMAIL=admin@ci.local
+          ADMIN_PASSWORD=Aa1!$(openssl rand -hex 8)
+          EOF
+          mkdir -p api-framework/keys
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out api-framework/keys/jwt_private.pem
+          openssl pkey -in api-framework/keys/jwt_private.pem -pubout -out api-framework/keys/jwt_public.pem
+
+      - name: Schema and migrations are in step
+        run: |
+          pnpm --filter api exec drizzle-kit generate
+          test -z "$(git status --porcelain api-framework/drizzle)" || { echo "Commit a migration for your schema change"; exit 1; }
+
+      - run: pnpm --filter api typecheck
+      - run: pnpm --filter web typecheck
+      - run: pnpm db:migrate
+      - run: pnpm --filter api test
+      - run: pnpm --filter web test:run
+      - name: Smoke test admin bootstrap and seed
+        run: pnpm admin:create && pnpm db:seed
+      - run: pnpm --filter web build
+
+      - name: Dependency audit (report only)
+        run: pnpm audit --prod --audit-level=high
+        continue-on-error: true

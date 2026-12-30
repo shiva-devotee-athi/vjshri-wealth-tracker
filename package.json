@@ -1,0 +1,22 @@
+{
+  "name": "subscribers",
+  "private": true,
+  "scripts": {
+    "dev": "pnpm -r --parallel dev",
+    "dev:api": "pnpm --filter api dev",
+    "bootstrap": "bash scripts/setup.sh",
+    "infra:up": "docker compose up -d --wait",
+    "infra:down": "docker compose down",
+    "db:generate": "pnpm --filter api db:generate",
+    "db:migrate": "pnpm --filter api db:migrate",
+    "db:seed": "pnpm --filter api db:seed",
+    "admin:create": "pnpm --filter api admin:create",
+    "mfa:code": "pnpm --filter api mfa:code",
+    "dev:data": "pnpm --filter api dev:data",
+    "typecheck": "pnpm --filter api typecheck",
+    "test": "pnpm --filter api test"
+  },
+  "devDependencies": {
+    "typescript": "^6.0.3"
+  }
+}
